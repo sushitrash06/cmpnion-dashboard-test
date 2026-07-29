@@ -18,6 +18,9 @@ interface OrderTableProps {
   onEditClick: (order: Order) => void;
   onDeleteClick: (order: Order) => void;
   onStatusChange: (id: string, status: OrderStatus) => void;
+  isError?: boolean;
+  error?: Error | null;
+  refetch?: () => void;
 }
 
 export const OrderTable = React.memo(function OrderTable({
@@ -27,6 +30,9 @@ export const OrderTable = React.memo(function OrderTable({
   onEditClick,
   onDeleteClick,
   onStatusChange,
+  isError,
+  error,
+  refetch
 }: OrderTableProps) {
   return (
     <div className="bg-card border rounded-lg shadow-sm w-full overflow-hidden">
@@ -46,6 +52,21 @@ export const OrderTable = React.memo(function OrderTable({
           <TableBody>
             {isLoading ? (
               <TableSkeleton columns={7} rows={5} />
+            ) : isError ? (
+              <TableRow>
+                <TableCell colSpan={7} className="h-48 text-center">
+                  <div className="flex flex-col items-center justify-center space-y-3">
+                    <AlertTriangle className="h-8 w-8 text-destructive" />
+                    <p className="text-sm font-semibold text-foreground">Unable to load orders. Please try again.</p>
+                    <p className="text-xs text-muted-foreground">{error?.message || "An unexpected error occurred."}</p>
+                    {refetch && (
+                      <Button variant="outline" size="sm" onClick={() => refetch()} className="mt-2">
+                        Retry Request
+                      </Button>
+                    )}
+                  </div>
+                </TableCell>
+              </TableRow>
             ) : orders && orders.length > 0 ? (
               orders?.map((order) => {
                 const breached = isSlaBreached(order);

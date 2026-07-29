@@ -49,7 +49,7 @@ export function OrderManagement() {
   };
 
   // Queries & Mutations
-  const { data: ordersData, isLoading } = useOrders({
+  const { data: ordersData, isLoading, isError, error, refetch } = useOrders({
     ...filters,
     search: debouncedSearch,
   });
@@ -137,6 +137,9 @@ export function OrderManagement() {
       <OrderTable
         orders={ordersData?.data}
         isLoading={isLoading}
+        isError={isError}
+        error={error}
+        refetch={refetch}
         onRowClick={openDetails}
         onEditClick={openEdit}
         onDeleteClick={openDelete}

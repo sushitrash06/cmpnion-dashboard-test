@@ -1,7 +1,7 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { Button } from "../ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
-import { MoreHorizontal } from "lucide-react";
+import { MoreHorizontal, AlertTriangle } from "lucide-react";
 import { formatDate } from "../../utils/date";
 import type { Guest, GuestStatus } from "../../types/guest";
 import { TableSkeleton } from "../shared/TableSkeleton";
@@ -15,6 +15,9 @@ interface GuestTableProps {
   openEditModal: (guest: Guest) => void;
   openDeleteModal: (guest: Guest) => void;
   updateGuestStatus: (id: string, status: GuestStatus) => void;
+  isError?: boolean;
+  error?: Error | null;
+  refetch?: () => void;
 }
 
 export const GuestTable = React.memo(function GuestTable({
@@ -23,6 +26,9 @@ export const GuestTable = React.memo(function GuestTable({
   openEditModal,
   openDeleteModal,
   updateGuestStatus,
+  isError,
+  error,
+  refetch
 }: GuestTableProps) {
   return (
     <div className="bg-card border rounded-lg shadow-sm w-full overflow-hidden">
@@ -41,6 +47,21 @@ export const GuestTable = React.memo(function GuestTable({
           <TableBody>
             {isLoading ? (
               <TableSkeleton columns={6} rows={5} />
+            ) : isError ? (
+              <TableRow>
+                <TableCell colSpan={6} className="h-48 text-center">
+                  <div className="flex flex-col items-center justify-center space-y-3">
+                    <AlertTriangle className="h-8 w-8 text-destructive" />
+                    <p className="text-sm font-semibold text-foreground">Unable to load guests. Please try again.</p>
+                    <p className="text-xs text-muted-foreground">{error?.message || "An unexpected error occurred."}</p>
+                    {refetch && (
+                      <Button variant="outline" size="sm" onClick={() => refetch()} className="mt-2">
+                        Retry Request
+                      </Button>
+                    )}
+                  </div>
+                </TableCell>
+              </TableRow>
             ) : guests?.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">

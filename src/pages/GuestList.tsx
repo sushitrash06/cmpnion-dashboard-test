@@ -33,7 +33,7 @@ export function GuestList() {
     setFilter("page", 1);
   };
 
-  const { data: guestsData, isLoading } = useGuests(
+  const { data: guestsData, isLoading, isError, error, refetch } = useGuests(
     {
       search: debouncedSearch,
       status: filters.status,
@@ -119,6 +119,9 @@ export function GuestList() {
       <GuestTable
         guests={guestsData?.data}
         isLoading={isLoading}
+        isError={isError}
+        error={error}
+        refetch={refetch}
         openEditModal={openEdit}
         openDeleteModal={openDelete}
         updateGuestStatus={updateGuestStatus}
