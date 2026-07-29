@@ -1,5 +1,5 @@
 import { initialMockOrders } from "../data/mockOrders";
-import type { Order, OrderStatus, ServiceType, DashboardMetrics, PaginatedResponse, AnalyticsData } from "../types/order";
+import type { Order, OrderStatus, ServiceType, DashboardMetrics, PaginatedResponse } from "../types/order";
 import { SLA_THRESHOLD_MS } from "../constants";
 
 // Simulated in-memory database

@@ -1,9 +1,7 @@
-import { useState, useCallback, useMemo, useEffect } from "react";
-import { Plus, Search, Filter } from "lucide-react";
+import { useCallback, useEffect } from "react";
+import { Plus } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
-import { Input } from "../components/ui/input";
 import { Button } from "../components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { useOrders, useUpdateOrderStatus, useDeleteOrder, useCreateOrder, useUpdateOrder } from "../hooks/useOrders";
 import type { OrderStatus, ServiceType, OrderFormValues } from "../types/order";
 import { OrderTable } from "../components/orders/OrderTable";
@@ -18,7 +16,6 @@ import { Pagination } from "../components/shared/Pagination";
 import { useUrlFilters } from "../hooks/useUrlFilters";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { orderApi } from "../api/orderApi";
-import { SERVICE_TYPES, ORDER_STATUSES } from "../constants";
 
 export function OrderManagement() {
   const { filters, setFilter } = useUrlFilters({

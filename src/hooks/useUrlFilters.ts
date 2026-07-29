@@ -26,14 +26,11 @@ export function useUrlFilters<T extends Record<string, string | number>>(
   // Sync state to URL whenever it changes
   useEffect(() => {
     const params = new URLSearchParams(searchParams);
-    let hasChanges = false;
-
     for (const key in filters) {
       const val = filters[key];
       // Only set in URL if different from default (cleaner URLs)
       if (val !== defaultValues[key]) {
         params.set(key, String(val));
-        hasChanges = true;
       } else {
         params.delete(key);
       }

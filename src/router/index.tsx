@@ -28,13 +28,6 @@ const PageLoader = () => (
   </div>
 );
 
-// Placeholder components for stubbed routes
-const Placeholder = ({ title }: { title: string }) => (
-  <div className="flex h-full items-center justify-center">
-    <h2 className="text-2xl font-semibold text-muted-foreground">{title} Coming Soon</h2>
-  </div>
-);
-
 // Wrap element with Suspense and ErrorBoundary
 const withProviders = (Element: React.ReactNode) => (
   <ErrorBoundary>

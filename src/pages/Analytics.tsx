@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useAnalytics } from "../hooks/useAnalytics";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "../components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
 import { Skeleton } from "../components/ui/skeleton";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from "../components/ui/chart";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, PieChart, Pie, Cell, ComposedChart } from "recharts";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "../components/ui/chart";
+import { Bar, CartesianGrid, XAxis, YAxis, ResponsiveContainer, PieChart, Pie, Cell, ComposedChart } from "recharts";
 import { TrendingUp, TrendingDown, Download, AlertTriangle, Clock, MoreVertical } from "lucide-react";
 import { Button } from "../components/ui/button";
 import * as XLSX from "xlsx";

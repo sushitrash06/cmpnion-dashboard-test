@@ -14,7 +14,7 @@ export interface AppNotification {
 }
 
 // Dynamically generate notifications from mock orders so they match
-const initialNotifications: AppNotification[] = initialMockOrders.map((order, idx) => {
+const initialNotifications: AppNotification[] = initialMockOrders.map((order) => {
   const breached = isSlaBreached(order);
   
   let type: NotificationType = "ORDER";

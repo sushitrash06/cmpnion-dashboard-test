@@ -2,10 +2,9 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Button } from "../ui/button";
 import type { Order, OrderStatus } from "../../types/order";
 import { formatDateTime } from "../../utils/date";
-import { useSearchParams } from "react-router-dom";
-import React from "react";
 import { StatusBadge } from "../shared/StatusBadge";
 import { ORDER_STATUS_CONFIG, PAYMENT_STATUS_CONFIG } from "../../constants";
+import { useSearchParams } from "react-router-dom";
 
 interface OrderDetailsSheetProps {
   order: Order | null;

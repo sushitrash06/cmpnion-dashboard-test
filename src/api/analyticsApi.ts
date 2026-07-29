@@ -1,5 +1,4 @@
 import type { AnalyticsData } from "../types/order";
-import { initialMockOrders } from "../data/mockOrders";
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
