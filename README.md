@@ -4,6 +4,16 @@
 
 CMPNION is a modern, responsive hotel management dashboard designed to streamline hotel operations. The platform enables hotel staff to effortlessly manage guest stays, track orders (room service, housekeeping, amenities), view real-time analytics, and receive instant notifications. The goal of this dashboard is to provide a comprehensive, intuitive, and performant tool for hotel administrators to oversee daily operations.
 
+## Key Features
+
+- **Authentication & Protected Routes**: A mock login system that secures the dashboard routes using a higher-order `ProtectedRoute` component.
+- **Responsive Mobile Navigation**: Optimized layout with a mobile hamburger menu (`Sheet` from Shadcn) and horizontally scrollable tables.
+- **Dark Mode**: A seamlessly integrated theme toggle that persists via local storage using `next-themes`.
+- **Pagination & Filters**: URL-based search and filter states (`useUrlFilters`) for robust shareability and persistence.
+- **Optimistic UI Updates**: Immediate visual feedback for state mutations using React Query's `onMutate`.
+- **Advanced Data Visualisation**: Comprehensive charts and KPIs using Recharts.
+- **Unit & Component Testing**: Fast tests using Bun's native test runner and `@happy-dom/global-registrator`.
+
 ## Tech Stack
 
 - **Framework**: React 19 + TypeScript + Vite
@@ -51,9 +61,15 @@ bun run preview
 
 ## Running Tests
 
-*Note: Currently, automated test suites (Jest/Vitest) are not configured for this project.* 
+This project uses Bun's blazing-fast native test runner and `@happy-dom/global-registrator` for component testing.
 
-However, you can run the TypeScript compiler to check for type errors and ensure type safety across the codebase:
+To run the unit and component tests:
+
+```bash
+bun test
+```
+
+You can also run the TypeScript compiler to check for type errors and ensure type safety across the codebase:
 
 ```bash
 bun run build
