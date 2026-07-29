@@ -1,4 +1,7 @@
 import { Bell, HelpCircle, Search, ShoppingCart, AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Menu, Hotel } from "lucide-react";
+import { ThemeToggle } from "./ThemeToggle";
+import { useAuth } from "../contexts/AuthContext";
+import { DropdownMenuItem } from "./ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Input } from "./ui/input";
 import { useNotifications, useMarkAsRead, useMarkAllAsRead } from "../hooks/useNotifications";
@@ -22,6 +25,7 @@ type FilterType = "All" | "Unread" | "Read";
 
 export function Header() {
   const navigate = useNavigate();
+  const { logout } = useAuth();
   const { data: notifications = [] } = useNotifications();
   const { mutate: markAsRead } = useMarkAsRead();
   const { mutate: markAllAsRead } = useMarkAllAsRead();
@@ -307,6 +311,8 @@ export function Header() {
           </DropdownMenuContent>
         </DropdownMenu>
         
+        <ThemeToggle />
+        
         <button type="button" className="text-muted-foreground hover:text-foreground">
           <span className="sr-only">Help</span>
           <HelpCircle className="h-5 w-5" aria-hidden="true" />
@@ -317,10 +323,23 @@ export function Header() {
             <span className="text-sm font-semibold leading-none">Alex Thompson</span>
             <span className="text-xs text-muted-foreground mt-1 uppercase font-semibold">Floor Manager</span>
           </div>
-          <Avatar className="h-9 w-9">
-            <AvatarImage src="https://i.pravatar.cc/150?u=alex" alt="@alex" />
-            <AvatarFallback>AT</AvatarFallback>
-          </Avatar>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                <Avatar className="h-9 w-9 cursor-pointer">
+                  <AvatarImage src="https://i.pravatar.cc/150?u=alex" alt="@alex" />
+                  <AvatarFallback>AT</AvatarFallback>
+                </Avatar>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuItem onClick={() => navigate("/settings")}>Settings</DropdownMenuItem>
+              <DropdownMenuItem onClick={logout}>
+                Sign out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>

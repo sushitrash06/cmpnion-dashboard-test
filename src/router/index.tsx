@@ -3,6 +3,8 @@ import React, { Suspense } from "react";
 import { DashboardLayout } from "../layouts/DashboardLayout";
 import { ErrorBoundary } from "../components/shared/ErrorBoundary";
 import { Skeleton } from "../components/ui/skeleton";
+import { ProtectedRoute } from "../components/shared/ProtectedRoute";
+import { Login } from "../pages/Login";
 
 // Lazy loaded pages
 const DashboardOverview = React.lazy(() => import("../pages/DashboardOverview").then(m => ({ default: m.DashboardOverview })));
@@ -39,8 +41,16 @@ const withProviders = (Element: React.ReactNode) => (
 
 export const router = createBrowserRouter([
   {
+    path: "/login",
+    element: <Login />,
+  },
+  {
     path: "/",
-    element: <DashboardLayout />,
+    element: (
+      <ProtectedRoute>
+        <DashboardLayout />
+      </ProtectedRoute>
+    ),
     children: [
       {
         index: true,
