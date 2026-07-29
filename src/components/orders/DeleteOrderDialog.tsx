@@ -1,7 +1,6 @@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Button } from "../ui/button";
 import type { Order } from "../../types/order";
-import React from "react";
 
 interface DeleteOrderDialogProps {
   isDeleteOpen: boolean;

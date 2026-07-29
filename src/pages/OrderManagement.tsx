@@ -1,5 +1,6 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
 import { Plus, Search, Filter } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { Input } from "../components/ui/input";
 import { Button } from "../components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
@@ -129,20 +130,17 @@ export function OrderManagement() {
     });
   };
 
-  // Deep-linking effect for specific order
-  const { filters: deepLinkFilters } = useUrlFilters({ orderId: "" });
-  
-  // Re-enable this once a reliable query hook for getOrderById is made, or just use direct API for deep link
-  /* 
+  // Read orderId directly from URL to support navigation while already on the page
+  const [searchParams] = useSearchParams();
+  const targetOrderId = searchParams.get("orderId");
+
   useEffect(() => {
-    const targetOrderId = deepLinkFilters.orderId;
-    if (targetOrderId) {
+    if (targetOrderId && !isDetailsOpen) {
       orderApi.getOrderById(targetOrderId).then(order => {
         if (order) handleRowClick(order);
       });
     }
-  }, [deepLinkFilters.orderId, handleRowClick]);
-  */
+  }, [targetOrderId, handleRowClick, isDetailsOpen]);
 
   return (
     <div className="space-y-6 pb-10 max-w-7xl mx-auto">

@@ -1,3 +1,6 @@
+import { initialMockOrders } from "../data/mockOrders";
+import { isSlaBreached } from "../utils/order";
+
 export type NotificationType = "ORDER" | "SLA" | "SYSTEM";
 
 export interface AppNotification {
@@ -10,32 +13,46 @@ export interface AppNotification {
   link?: string;
 }
 
-const initialNotifications: AppNotification[] = [
-  {
-    id: "NOTIF-1",
-    title: "Critical SLA Breach",
-    message: "Suite 402 waiting > 45 minutes for turnover.",
-    type: "SLA",
-    isRead: false,
-    createdAt: new Date(Date.now() - 1000 * 60 * 5).toISOString(), // 5 mins ago
-  },
-  {
-    id: "NOTIF-2",
-    title: "New Order Received",
-    message: "Room 101 ordered In-Room Dining.",
-    type: "ORDER",
-    isRead: false,
-    createdAt: new Date(Date.now() - 1000 * 60 * 15).toISOString(), // 15 mins ago
-  },
-  {
-    id: "NOTIF-3",
-    title: "System Update",
-    message: "Dashboard successfully deployed to v1.2.0.",
-    type: "SYSTEM",
-    isRead: true,
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(), // 2 hours ago
+// Dynamically generate notifications from mock orders so they match
+const initialNotifications: AppNotification[] = initialMockOrders.map((order, idx) => {
+  const breached = isSlaBreached(order);
+  
+  let type: NotificationType = "ORDER";
+  let title = "Order Update";
+  let message = `Room ${order.roomNumber} - ${order.service} is ${order.status}.`;
+  let isRead = true; // Mark older updates as read by default
+
+  if (breached) {
+    type = "SLA";
+    title = "Critical SLA Breach";
+    message = `Room ${order.roomNumber} waiting > 15 mins for ${order.service}.`;
+    isRead = false; // SLA breaches should be unread
+  } else if (order.status === "New") {
+    title = "New Order Received";
+    message = `Room ${order.roomNumber} ordered ${order.service}.`;
+    isRead = false; // New orders should be unread
   }
-];
+
+  return {
+    id: `NOTIF-${order.id}`,
+    title,
+    message,
+    type,
+    isRead,
+    createdAt: order.orderTime,
+    link: `/orders?orderId=${order.id}`
+  };
+});
+
+// Add one system notification just to show variety
+initialNotifications.unshift({
+  id: "NOTIF-SYS-1",
+  title: "System Update",
+  message: "Dashboard successfully deployed to v1.2.0.",
+  type: "SYSTEM",
+  isRead: true,
+  createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(), // 2 hours ago
+});
 
 let notifications: AppNotification[] = [...initialNotifications];
 
@@ -44,7 +61,8 @@ const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 export const notificationApi = {
   getNotifications: async (): Promise<AppNotification[]> => {
     await delay(300);
-    return [...notifications];
+    // Sort by newest first
+    return [...notifications].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   },
 
   markAsRead: async (id: string): Promise<AppNotification> => {

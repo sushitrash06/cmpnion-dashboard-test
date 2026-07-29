@@ -1,7 +1,6 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { Button } from "../ui/button";
-import { Badge } from "../ui/badge";
-import { AlertTriangle, Edit, Trash2, Settings2, MoreHorizontal, Clock } from "lucide-react";
+import { AlertTriangle, MoreHorizontal, Clock } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { format, formatDistanceToNow } from "date-fns";
 import type { Order, OrderStatus } from "../../types/order";
@@ -49,8 +48,8 @@ export const OrderTable = React.memo(function OrderTable({
             orders?.map((order) => {
               const breached = isSlaBreached(order);
               return (
-                <TableRow 
-                  key={order.id} 
+                <TableRow
+                  key={order.id}
                   className={`hover:bg-muted/50 transition-colors cursor-pointer ${breached ? 'bg-rose-50/50' : ''}`}
                   onClick={() => onRowClick(order)}
                 >
@@ -101,7 +100,7 @@ export const OrderTable = React.memo(function OrderTable({
                         <DropdownMenuItem onClick={() => onEditClick(order)}>
                           Edit Request
                         </DropdownMenuItem>
-                        
+
                         {order.status !== "Cancelled" && order.status !== "Completed" && (
                           <>
                             <DropdownMenuSeparator />
@@ -124,7 +123,7 @@ export const OrderTable = React.memo(function OrderTable({
                           </>
                         )}
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem 
+                        <DropdownMenuItem
                           className="text-destructive focus:bg-destructive/10 focus:text-destructive"
                           onClick={() => onDeleteClick(order)}
                         >

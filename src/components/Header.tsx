@@ -1,4 +1,4 @@
-import { Bell, HelpCircle, Search, ShoppingCart, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Bell, HelpCircle, Search, ShoppingCart, AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Input } from "./ui/input";
 import { useNotifications, useMarkAsRead, useMarkAllAsRead } from "../hooks/useNotifications";
@@ -10,13 +10,31 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
+import { useState } from "react";
+import { Button } from "./ui/button";
+
+type FilterType = "All" | "Unread" | "Read";
 
 export function Header() {
   const navigate = useNavigate();
   const { data: notifications = [] } = useNotifications();
   const { mutate: markAsRead } = useMarkAsRead();
   const { mutate: markAllAsRead } = useMarkAllAsRead();
+  
+  const [filter, setFilter] = useState<FilterType>("All");
+  const [page, setPage] = useState(1);
+  const itemsPerPage = 5;
+
   const unreadCount = notifications.filter(n => !n.isRead).length;
+
+  const filteredNotifs = notifications.filter(n => {
+    if (filter === "Unread") return !n.isRead;
+    if (filter === "Read") return n.isRead;
+    return true;
+  });
+
+  const totalPages = Math.ceil(filteredNotifs.length / itemsPerPage);
+  const paginatedNotifs = filteredNotifs.slice((page - 1) * itemsPerPage, page * itemsPerPage);
 
   const getNotificationIcon = (type: string) => {
     switch (type) {
@@ -26,6 +44,7 @@ export function Header() {
       default: return <Bell className="h-4 w-4 text-muted-foreground" />;
     }
   };
+
   return (
     <header className="sticky top-0 z-10 flex h-16 flex-shrink-0 items-center justify-between border-b bg-background px-8">
       <div className="flex flex-1">
@@ -39,7 +58,7 @@ export function Header() {
         </div>
       </div>
       <div className="ml-4 flex items-center gap-6">
-        <DropdownMenu>
+        <DropdownMenu onOpenChange={() => { setFilter("All"); setPage(1); }}>
           <DropdownMenuTrigger asChild>
             <button type="button" className="text-muted-foreground hover:text-foreground relative focus:outline-none">
               <span className="sr-only">View notifications</span>
@@ -52,24 +71,48 @@ export function Header() {
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-80 p-0 overflow-hidden rounded-xl shadow-lg border-muted/50">
-            <div className="flex items-center justify-between px-4 py-3 bg-muted/30 border-b">
-              <DropdownMenuLabel className="p-0 font-bold">Notifications</DropdownMenuLabel>
-              {unreadCount > 0 && (
+            <div className="flex flex-col bg-muted/30 border-b">
+              <div className="flex items-center justify-between px-4 py-3">
+                <DropdownMenuLabel className="p-0 font-bold">Notifications</DropdownMenuLabel>
+                {unreadCount > 0 && (
+                  <button 
+                    onClick={() => markAllAsRead()} 
+                    className="text-xs font-semibold text-primary hover:underline"
+                  >
+                    Mark all as read
+                  </button>
+                )}
+              </div>
+              <div className="flex px-4 pb-2 gap-2">
                 <button 
-                  onClick={() => markAllAsRead()} 
-                  className="text-xs font-semibold text-primary hover:underline"
+                  onClick={() => { setFilter("All"); setPage(1); }} 
+                  className={`text-xs px-2.5 py-1 rounded-full font-semibold transition-colors ${filter === "All" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
                 >
-                  Mark all as read
+                  All
                 </button>
-              )}
+                <button 
+                  onClick={() => { setFilter("Unread"); setPage(1); }} 
+                  className={`text-xs px-2.5 py-1 rounded-full font-semibold transition-colors ${filter === "Unread" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+                >
+                  Unread
+                </button>
+                <button 
+                  onClick={() => { setFilter("Read"); setPage(1); }} 
+                  className={`text-xs px-2.5 py-1 rounded-full font-semibold transition-colors ${filter === "Read" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+                >
+                  Read
+                </button>
+              </div>
             </div>
-            <div className="max-h-[350px] overflow-y-auto">
-              {notifications.length === 0 ? (
-                <div className="p-8 text-center text-muted-foreground text-sm">
-                  No notifications yet.
+            
+            <div className="min-h-[250px] max-h-[350px] overflow-y-auto">
+              {paginatedNotifs.length === 0 ? (
+                <div className="p-8 text-center text-muted-foreground text-sm flex flex-col items-center justify-center h-full min-h-[200px]">
+                  <CheckCircle2 className="h-8 w-8 text-muted/50 mb-2" />
+                  No {filter.toLowerCase()} notifications.
                 </div>
               ) : (
-                notifications.map((notif) => (
+                paginatedNotifs.map((notif) => (
                   <div 
                     key={notif.id} 
                     className={`px-4 py-3 flex gap-3 items-start border-b last:border-0 cursor-pointer transition-colors hover:bg-muted/50 ${!notif.isRead ? 'bg-primary/5' : ''}`}
@@ -97,13 +140,35 @@ export function Header() {
                 ))
               )}
             </div>
-            <div className="p-2 border-t bg-muted/10">
-              <button className="w-full py-1.5 text-xs font-semibold text-center text-muted-foreground hover:text-foreground rounded-md hover:bg-muted/50 transition-colors">
-                View all notifications
-              </button>
-            </div>
+
+            {totalPages > 1 && (
+              <div className="p-2 border-t bg-muted/10 flex items-center justify-between">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="h-7 w-7" 
+                  disabled={page === 1}
+                  onClick={(e) => { e.preventDefault(); setPage(p => p - 1); }}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <span className="text-xs font-semibold text-muted-foreground">
+                  Page {page} of {totalPages}
+                </span>
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="h-7 w-7" 
+                  disabled={page === totalPages}
+                  onClick={(e) => { e.preventDefault(); setPage(p => p + 1); }}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
+        
         <button type="button" className="text-muted-foreground hover:text-foreground">
           <span className="sr-only">Help</span>
           <HelpCircle className="h-5 w-5" aria-hidden="true" />
