@@ -1,13 +1,16 @@
-import { useAnalytics } from "../hooks/useOrders";
+import { useState } from "react";
+import { useAnalytics } from "../hooks/useAnalytics";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "../components/ui/card";
 import { Skeleton } from "../components/ui/skeleton";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from "../components/ui/chart";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, PieChart, Pie, Cell, ComposedChart } from "recharts";
 import { TrendingUp, TrendingDown, Download, AlertTriangle, Clock, MoreVertical } from "lucide-react";
 import { Button } from "../components/ui/button";
+import * as XLSX from "xlsx";
 
 export function Analytics() {
-  const { data, isLoading } = useAnalytics();
+  const [timeRange, setTimeRange] = useState<"7d" | "30d">("30d");
+  const { data, isLoading } = useAnalytics(timeRange);
 
   if (isLoading || !data) {
     return (
@@ -37,7 +40,7 @@ export function Analytics() {
     occupancy: { label: "Occupancy", color: "hsl(215, 16%, 90%)" }, // Light
   };
 
-  const renderKPI = (title: string, value: string, trend: number) => {
+  const KPICard = ({ title, value, trend }: { title: string, value: string, trend: number }) => {
     const isPositive = trend >= 0;
     return (
       <Card className="shadow-sm border-muted/50 rounded-lg">
@@ -53,20 +56,56 @@ export function Analytics() {
     );
   };
 
+  const exportToExcel = () => {
+    if (!data) return;
+    
+    const wb = XLSX.utils.book_new();
+    
+    // Performance Sheet
+    const wsPerformance = XLSX.utils.json_to_sheet(data.performance);
+    XLSX.utils.book_append_sheet(wb, wsPerformance, "Performance");
+    
+    // KPIs Sheet
+    const wsKpis = XLSX.utils.json_to_sheet([{
+      "Total Revenue": data.kpis.totalRevenue.value,
+      "Occupancy Rate (%)": data.kpis.occupancyRate.value,
+      "ADR": data.kpis.adr.value,
+      "RevPAR": data.kpis.revpar.value
+    }]);
+    XLSX.utils.book_append_sheet(wb, wsKpis, "KPIs");
+    
+    // Services Sheet
+    const wsServices = XLSX.utils.json_to_sheet(data.ordersByService);
+    XLSX.utils.book_append_sheet(wb, wsServices, "Orders By Service");
+    XLSX.writeFile(wb, `Cmpnion_Analytics_${timeRange}.xlsx`);
+  };
+
   return (
     <div className="space-y-8 pb-10 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-3xl font-extrabold tracking-tight text-foreground">Analytics Overview</h1>
-          <p className="text-muted-foreground text-sm font-medium">Real-time performance metrics for Grand Horizon.</p>
+          <p className="text-muted-foreground text-sm font-medium">Real-time performance metrics for Cmpnion.</p>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex bg-muted/50 p-1 rounded-md border shadow-sm">
-            <Button variant="ghost" className="h-8 text-xs font-semibold px-4 bg-background shadow-sm rounded-sm">Last 30 Days</Button>
-            <Button variant="ghost" className="h-8 text-xs font-medium px-4 text-muted-foreground hover:text-foreground">Last 7 Days</Button>
+            <Button 
+              variant="ghost" 
+              className={`h-8 text-xs font-semibold px-4 rounded-sm ${timeRange === "30d" ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+              onClick={() => setTimeRange("30d")}
+            >
+              Last 30 Days
+            </Button>
+            <Button 
+              variant="ghost" 
+              className={`h-8 text-xs font-semibold px-4 rounded-sm ${timeRange === "7d" ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+              onClick={() => setTimeRange("7d")}
+            >
+              Last 7 Days
+            </Button>
           </div>
-          <Button className="h-9 px-4 font-semibold shadow-sm bg-[#0f172a] hover:bg-[#1e293b]">
+          <Button onClick={exportToExcel} className="h-9 px-4 font-semibold shadow-sm bg-[#0f172a] hover:bg-[#1e293b]">
             <Download className="mr-2 h-4 w-4" /> Export Report
           </Button>
         </div>
@@ -74,10 +113,10 @@ export function Analytics() {
 
       {/* KPIs Row */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {renderKPI("Total Revenue", `$${kpis.totalRevenue.value.toLocaleString()}`, kpis.totalRevenue.trend)}
-        {renderKPI("Occupancy Rate", `${kpis.occupancyRate.value}%`, kpis.occupancyRate.trend)}
-        {renderKPI("Avg. Daily Rate", `$${kpis.adr.value}`, kpis.adr.trend)}
-        {renderKPI("RevPAR", `$${kpis.revpar.value.toFixed(2)}`, kpis.revpar.trend)}
+        <KPICard title="Total Revenue" value={`$${kpis.totalRevenue.value.toLocaleString()}`} trend={kpis.totalRevenue.trend} />
+        <KPICard title="Occupancy Rate" value={`${kpis.occupancyRate.value}%`} trend={kpis.occupancyRate.trend} />
+        <KPICard title="Avg. Daily Rate" value={`$${kpis.adr.value}`} trend={kpis.adr.trend} />
+        <KPICard title="RevPAR" value={`$${kpis.revpar.value.toFixed(2)}`} trend={kpis.revpar.trend} />
       </div>
 
       {/* Middle Row: Revenue vs Occupancy & Demographics */}
@@ -88,7 +127,7 @@ export function Analytics() {
           <CardHeader className="flex flex-row items-start justify-between pb-2">
             <div>
               <CardTitle className="text-lg font-bold">Revenue vs Occupancy</CardTitle>
-              <CardDescription className="font-medium mt-1 text-muted-foreground">Performance correlation over the last 30 days</CardDescription>
+              <CardDescription className="font-medium mt-1 text-muted-foreground">Performance correlation over the last {timeRange === "7d" ? "7" : "30"} days</CardDescription>
             </div>
             <div className="flex items-center gap-4 text-xs font-semibold text-muted-foreground">
               <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-full bg-[#0f172a]"></div>Revenue</div>
@@ -179,21 +218,23 @@ export function Analytics() {
             </Button>
           </CardHeader>
           <CardContent className="space-y-6 pt-6">
-            {ordersByService.map((service, idx) => {
-              const maxVal = Math.max(...ordersByService.map(s => s.value));
-              const width = `${(service.value / maxVal) * 100}%`;
-              return (
-                <div key={idx}>
-                  <div className="flex justify-between items-end mb-2">
-                    <span className="text-sm font-bold text-foreground">{service.name}</span>
-                    <span className="text-xs font-semibold text-muted-foreground">{service.value.toLocaleString()} orders</span>
+            {(() => {
+              const maxVal = ordersByService.length ? Math.max(...ordersByService.map(s => s.value)) : 1;
+              return ordersByService.map((service, idx) => {
+                const width = `${(service.value / maxVal) * 100}%`;
+                return (
+                  <div key={idx}>
+                    <div className="flex justify-between items-end mb-2">
+                      <span className="text-sm font-bold text-foreground">{service.name}</span>
+                      <span className="text-xs font-semibold text-muted-foreground">{service.value.toLocaleString()} orders</span>
+                    </div>
+                    <div className="h-2.5 w-full bg-muted/50 rounded-full overflow-hidden">
+                      <div className="h-full bg-[#0f172a] rounded-full" style={{ width }}></div>
+                    </div>
                   </div>
-                  <div className="h-2.5 w-full bg-muted/50 rounded-full overflow-hidden">
-                    <div className="h-full bg-[#0f172a] rounded-full" style={{ width }}></div>
-                  </div>
-                </div>
-              )
-            })}
+                )
+              });
+            })()}
           </CardContent>
         </Card>
 

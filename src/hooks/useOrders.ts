@@ -1,87 +1,68 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { orderApi } from "../api/orderApi";
-import type { OrderStatus, ServiceType } from "../types/order";
+import type { OrderStatus, ServiceType, OrderFormValues } from "../types/order";
+import { QUERY_KEYS } from "../constants";
 
-export const useMetrics = () => {
+export function useOrders(
+  filters: { status?: OrderStatus | "All", service?: ServiceType | "All Services", search?: string, sort?: "Newest First" | "Oldest First", page?: number }
+) {
   return useQuery({
-    queryKey: ["metrics"],
-    queryFn: orderApi.getDashboardMetrics,
+    queryKey: [QUERY_KEYS.orders, filters],
+    queryFn: () => orderApi.getOrders(filters),
   });
-};
+}
 
-export const useOrders = (
-  filters?: { status?: OrderStatus | "All", service?: ServiceType | "All Services", search?: string, sort?: "Newest First" | "Oldest First" },
-  page: number = 1,
-  limit: number = 10
-) => {
+export function useDashboardMetrics() {
   return useQuery({
-    queryKey: ["orders", filters, page, limit],
-    queryFn: () => orderApi.getOrders(filters, page, limit),
+    queryKey: [QUERY_KEYS.metrics],
+    queryFn: () => orderApi.getDashboardMetrics(),
+    refetchInterval: 30000,
   });
-};
+}
 
-export const useUpdateOrder = () => {
+export function useUpdateOrderStatus() {
   const queryClient = useQueryClient();
-
+  
   return useMutation({
     mutationFn: ({ id, status }: { id: string, status: OrderStatus }) => orderApi.updateOrderStatus(id, status),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["orders"] });
-      queryClient.invalidateQueries({ queryKey: ["metrics"] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.orders] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.metrics] });
     },
   });
-};
+}
 
-export const useCancelOrder = () => {
+export function useCreateOrder() {
   const queryClient = useQueryClient();
-
+  
   return useMutation({
-    mutationFn: (id: string) => orderApi.cancelOrder(id),
+    mutationFn: (data: OrderFormValues) => orderApi.createOrder(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["orders"] });
-      queryClient.invalidateQueries({ queryKey: ["metrics"] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.orders] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.metrics] });
     },
   });
-};
+}
 
-export const useCreateOrder = () => {
+export function useUpdateOrder() {
   const queryClient = useQueryClient();
+  
   return useMutation({
-    mutationFn: (data: Parameters<typeof orderApi.createOrder>[0]) => orderApi.createOrder(data),
+    mutationFn: ({ id, data }: { id: string, data: Partial<OrderFormValues> }) => orderApi.updateOrder(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["orders"] });
-      queryClient.invalidateQueries({ queryKey: ["metrics"] });
-    }
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.orders] });
+    },
   });
-};
+}
 
-export const useUpdateOrderDetails = () => {
+export function useDeleteOrder() {
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, details }: { id: string, details: Partial<Parameters<typeof orderApi.updateOrderDetails>[1]> }) => orderApi.updateOrderDetails(id, details),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["orders"] });
-      queryClient.invalidateQueries({ queryKey: ["metrics"] });
-    }
-  });
-};
-
-export const useDeleteOrder = () => {
-  const queryClient = useQueryClient();
+  
   return useMutation({
     mutationFn: (id: string) => orderApi.deleteOrder(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["orders"] });
-      queryClient.invalidateQueries({ queryKey: ["metrics"] });
-      queryClient.invalidateQueries({ queryKey: ["analytics"] });
-    }
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.orders] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.metrics] });
+    },
   });
-};
-
-export const useAnalytics = () => {
-  return useQuery({
-    queryKey: ["analytics"],
-    queryFn: () => orderApi.getAnalyticsData(),
-    refetchInterval: 60000, // Refresh every minute for the dashboard feel
-  });
-};
+}

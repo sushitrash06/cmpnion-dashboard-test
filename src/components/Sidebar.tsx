@@ -19,7 +19,7 @@ export function Sidebar() {
       <div className="flex h-16 shrink-0 items-center gap-3 px-6 py-8">
         <Hotel className="h-8 w-8 text-sidebar-foreground" />
         <div className="flex flex-col">
-          <span className="text-xl font-bold tracking-tight">Grand Horizon</span>
+          <span className="text-xl font-bold tracking-tight">Cmpnion</span>
           <span className="text-xs text-sidebar-foreground/70 uppercase tracking-widest font-semibold">Staff Portal</span>
         </div>
       </div>

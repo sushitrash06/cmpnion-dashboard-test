@@ -1,23 +1,23 @@
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
-import { useMetrics, useOrders } from "../hooks/useOrders";
+import { useDashboardMetrics, useOrders } from "../hooks/useOrders";
 import { formatDistanceToNow } from "date-fns";
 import { AlertCircle, ArrowUpRight, CheckCircle2, Clock, Users, Utensils, SprayCan, Sparkles } from "lucide-react";
 import { Skeleton } from "../components/ui/skeleton";
 import { Badge } from "../components/ui/badge";
+import { isSlaBreached } from "../utils/order";
+import { SLA_THRESHOLD_MS } from "../constants";
 
 export function DashboardOverview() {
-  const { data: metrics, isLoading: isMetricsLoading } = useMetrics();
-  const { data: ordersData, isLoading: isOrdersLoading } = useOrders({ status: "New" }, 1, 50);
+  const { data: metrics, isLoading: isMetricsLoading } = useDashboardMetrics();
+  const { data: ordersData, isLoading: isOrdersLoading } = useOrders({ status: "New" });
 
-  const activeAlerts = ordersData?.data?.filter(
-    (o) => o.status === "New" && (new Date().getTime() - new Date(o.orderTime).getTime()) > 15 * 60 * 1000
-  );
+  const activeAlerts = ordersData?.data?.filter((o) => isSlaBreached(o));
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Good morning, Staff.</h1>
-        <p className="text-muted-foreground">Here's what's happening at Grand Horizon today.</p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-foreground">Hotel Dashboard</h1>
+          <p className="text-muted-foreground text-sm font-medium">Welcome back! Here's what's happening at Cmpnion today.</p>
       </div>
 
       {/* Metrics Row 1 */}
@@ -118,32 +118,22 @@ export function DashboardOverview() {
             <span className="text-xs font-semibold text-muted-foreground cursor-pointer hover:text-foreground">View All</span>
           </CardHeader>
           <CardContent className="space-y-4 pt-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="bg-blue-100 text-blue-600 p-2 rounded-md"><Utensils className="h-4 w-4" /></div>
-                <span className="font-semibold text-sm">Room Service</span>
+            {[
+              { icon: Utensils, label: "Room Service", sales: 42, width: "80%", colorClass: "text-blue-600 bg-blue-100" },
+              { icon: Sparkles, label: "Spa & Wellness", sales: 28, width: "55%", colorClass: "text-green-600 bg-green-100" },
+              { icon: SprayCan, label: "Housekeeping", sales: 15, width: "30%", colorClass: "text-orange-600 bg-orange-100" },
+            ].map((item, idx) => (
+              <div key={idx} className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className={`p-2 rounded-md ${item.colorClass}`}><item.icon className="h-4 w-4" /></div>
+                    <span className="font-semibold text-sm">{item.label}</span>
+                  </div>
+                  <div className="text-sm font-medium">{item.sales} sales</div>
+                </div>
+                <div className="w-full bg-muted rounded-full h-1.5"><div className="bg-primary h-1.5 rounded-full" style={{ width: item.width }}></div></div>
               </div>
-              <div className="text-sm font-medium">42 sales</div>
-            </div>
-            <div className="w-full bg-muted rounded-full h-1.5"><div className="bg-primary h-1.5 rounded-full" style={{ width: '80%' }}></div></div>
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="bg-green-100 text-green-600 p-2 rounded-md"><Sparkles className="h-4 w-4" /></div>
-                <span className="font-semibold text-sm">Spa & Wellness</span>
-              </div>
-              <div className="text-sm font-medium">28 sales</div>
-            </div>
-            <div className="w-full bg-muted rounded-full h-1.5"><div className="bg-primary h-1.5 rounded-full" style={{ width: '55%' }}></div></div>
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="bg-orange-100 text-orange-600 p-2 rounded-md"><SprayCan className="h-4 w-4" /></div>
-                <span className="font-semibold text-sm">Housekeeping</span>
-              </div>
-              <div className="text-sm font-medium">15 sales</div>
-            </div>
-            <div className="w-full bg-muted rounded-full h-1.5"><div className="bg-primary h-1.5 rounded-full" style={{ width: '30%' }}></div></div>
+            ))}
           </CardContent>
         </Card>
       </div>
@@ -170,7 +160,7 @@ export function DashboardOverview() {
                       <div className="flex flex-col flex-1 justify-center">
                         <span className="font-semibold text-sm text-foreground">Late {alert.service} - Room {alert.roomNumber}</span>
                         <span className="text-xs font-semibold text-destructive mt-1">
-                          {formatDistanceToNow(new Date(alert.orderTime))} delay (Target: 15 mins)
+                          {formatDistanceToNow(new Date(alert.orderTime))} delay (Target: {SLA_THRESHOLD_MS / 60000} mins)
                         </span>
                       </div>
                     </div>

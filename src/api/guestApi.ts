@@ -1,11 +1,10 @@
 import { initialMockGuests } from "../data/mockGuests";
 import type { Guest, GuestStatus } from "../types/guest";
+import type { PaginatedResponse } from "../types/order";
 
 let guests: Guest[] = [...initialMockGuests];
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-
-import type { PaginatedResponse } from "./orderApi";
 
 export const guestApi = {
   getGuests: async (
