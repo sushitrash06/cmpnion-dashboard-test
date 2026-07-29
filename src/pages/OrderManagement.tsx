@@ -5,14 +5,13 @@ import { Input } from "../components/ui/input";
 import { Button } from "../components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { useOrders, useUpdateOrderStatus, useDeleteOrder, useCreateOrder, useUpdateOrder } from "../hooks/useOrders";
-import type { Order, OrderStatus, ServiceType, OrderFormValues } from "../types/order";
-import { orderSchema } from "../types/order";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import type { OrderStatus, ServiceType, OrderFormValues } from "../types/order";
 import { OrderTable } from "../components/orders/OrderTable";
+import { OrderFilters } from "../components/orders/OrderFilters";
 import { OrderDetailsSheet } from "../components/orders/OrderDetailsSheet";
 import { CreateOrderDialog } from "../components/orders/CreateOrderDialog";
 import { EditOrderDialog } from "../components/orders/EditOrderDialog";
+import { useOrderModals } from "../hooks/useOrderModals";
 import { ConfirmDialog } from "../components/shared/ConfirmDialog";
 import { PageHeader } from "../components/shared/PageHeader";
 import { Pagination } from "../components/shared/Pagination";
@@ -32,35 +31,6 @@ export function OrderManagement() {
 
   const debouncedSearch = useDebouncedValue(filters.search, 300);
 
-  // Queries & Mutations
-  const { data, isLoading } = useOrders({
-    ...filters,
-    search: debouncedSearch,
-  });
-  
-  const { mutate: updateStatus } = useUpdateOrderStatus();
-  const { mutate: deleteOrder, isPending: isDeleting } = useDeleteOrder();
-  const { mutate: createOrder, isPending: isCreating } = useCreateOrder();
-  const { mutate: updateOrder, isPending: isUpdating } = useUpdateOrder();
-
-  // Component States
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
-  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [isEditOpen, setIsEditOpen] = useState(false);
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-
-  // Forms
-  const form = useForm<OrderFormValues>({
-    resolver: zodResolver(orderSchema),
-    defaultValues: { guestName: "", roomNumber: "", quantity: 1, amount: 0, specialRequest: "" }
-  });
-
-  const editForm = useForm<OrderFormValues>({
-    resolver: zodResolver(orderSchema),
-  });
-
-  // Handlers for URL Sync (Simplified by useUrlFilters)
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFilter("search", e.target.value);
     setFilter("page", 1);
@@ -81,22 +51,27 @@ export function OrderManagement() {
     setFilter("page", 1);
   };
 
-  // Actions
-  const handleRowClick = useCallback((order: Order) => {
-    setSelectedOrder(order);
-    setIsDetailsOpen(true);
-  }, []);
+  // Queries & Mutations
+  const { data: ordersData, isLoading } = useOrders({
+    ...filters,
+    search: debouncedSearch,
+  });
+  
+  const { mutate: updateStatus } = useUpdateOrderStatus();
+  const { mutate: deleteOrder, isPending: isDeleting } = useDeleteOrder();
+  const { mutate: createOrder, isPending: isCreating } = useCreateOrder();
+  const { mutate: updateOrder, isPending: isUpdating } = useUpdateOrder();
 
-  const openEditModal = useCallback((order: Order) => {
-    setSelectedOrder(order);
-    editForm.reset(order);
-    setIsEditOpen(true);
-  }, [editForm]);
-
-  const openDeleteModal = useCallback((order: Order) => {
-    setSelectedOrder(order);
-    setIsDeleteOpen(true);
-  }, []);
+  // Modals state management from custom hook
+  const {
+    selectedOrder,
+    isDetailsOpen, setIsDetailsOpen,
+    isCreateOpen, setIsCreateOpen,
+    isEditOpen, setIsEditOpen,
+    isDeleteOpen, setIsDeleteOpen,
+    createForm, editForm,
+    openDetails, openEdit, openDelete
+  } = useOrderModals();
 
   const updateOrderStatus = useCallback((id: string, status: OrderStatus) => {
     updateStatus({ id, status });
@@ -106,7 +81,7 @@ export function OrderManagement() {
     createOrder(values, {
       onSuccess: () => {
         setIsCreateOpen(false);
-        form.reset();
+        createForm.reset();
       }
     });
   };
@@ -137,10 +112,10 @@ export function OrderManagement() {
   useEffect(() => {
     if (targetOrderId && !isDetailsOpen) {
       orderApi.getOrderById(targetOrderId).then(order => {
-        if (order) handleRowClick(order);
+        if (order) openDetails(order);
       });
     }
-  }, [targetOrderId, handleRowClick, isDetailsOpen]);
+  }, [targetOrderId, openDetails, isDetailsOpen]);
 
   return (
     <div className="space-y-6 pb-10 max-w-7xl mx-auto">
@@ -154,70 +129,28 @@ export function OrderManagement() {
         }
       />
 
-      {/* Filter Toolbar */}
-      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-card p-4 rounded-lg border shadow-sm">
-        <div className="flex flex-1 w-full gap-4 items-center">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input 
-              placeholder="Search by guest, room, or ID..." 
-              className="pl-9 h-9 w-full bg-background"
-              value={filters.search}
-              onChange={handleSearchChange}
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <Filter className="h-4 w-4 text-muted-foreground" />
-            <Select value={filters.status} onValueChange={handleStatusChange}>
-              <SelectTrigger className="w-[140px] h-9 bg-background">
-                <SelectValue placeholder="All Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="All">All Status</SelectItem>
-                {ORDER_STATUSES.map(s => (
-                  <SelectItem key={s} value={s}>{s}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={filters.service} onValueChange={handleServiceChange}>
-              <SelectTrigger className="w-[160px] h-9 bg-background hidden md:flex">
-                <SelectValue placeholder="All Services" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="All Services">All Services</SelectItem>
-                {SERVICE_TYPES.map(s => (
-                  <SelectItem key={s} value={s}>{s}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        
-        <Select value={filters.sort} onValueChange={handleSortChange}>
-          <SelectTrigger className="w-[140px] h-9 bg-background">
-            <SelectValue placeholder="Sort By" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="Newest First">Newest First</SelectItem>
-            <SelectItem value="Oldest First">Oldest First</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <OrderFilters
+        filters={filters as any} // temporary casting to fit the union types perfectly since useUrlFilters sets them correctly
+        onSearchChange={handleSearchChange}
+        onStatusChange={handleStatusChange}
+        onServiceChange={handleServiceChange}
+        onSortChange={handleSortChange}
+      />
 
       <OrderTable
-        orders={data?.data}
+        orders={ordersData?.data}
         isLoading={isLoading}
-        onRowClick={handleRowClick}
-        onEditClick={openEditModal}
-        onDeleteClick={openDeleteModal}
+        onRowClick={openDetails}
+        onEditClick={openEdit}
+        onDeleteClick={openDelete}
         onStatusChange={updateOrderStatus}
       />
 
-      {data && data.totalPages > 1 && (
+      {ordersData && ordersData.totalPages > 1 && (
         <Pagination
           page={filters.page}
-          totalPages={data.totalPages}
-          totalItems={data.totalItems}
+          totalPages={ordersData.totalPages}
+          totalItems={ordersData.totalItems}
           onPageChange={(page) => setFilter("page", page)}
           itemName="orders"
         />
@@ -230,18 +163,18 @@ export function OrderManagement() {
         onOpenChange={setIsDetailsOpen}
         onStatusChange={updateOrderStatus}
         onEdit={() => {
-          if(selectedOrder) openEditModal(selectedOrder);
+          if(selectedOrder) openEdit(selectedOrder);
           setIsDetailsOpen(false);
         }}
         onDelete={() => {
-          if(selectedOrder) openDeleteModal(selectedOrder);
+          if(selectedOrder) openDelete(selectedOrder);
         }}
       />
 
       <CreateOrderDialog
         isCreateOpen={isCreateOpen}
         setIsCreateOpen={setIsCreateOpen}
-        form={form}
+        form={createForm}
         onSubmitCreate={onSubmitCreate}
         isCreating={isCreating}
       />

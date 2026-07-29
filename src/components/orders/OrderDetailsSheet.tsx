@@ -1,7 +1,7 @@
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "../ui/sheet";
 import { Button } from "../ui/button";
 import type { Order, OrderStatus } from "../../types/order";
-import { format } from "date-fns";
+import { formatDateTime } from "../../utils/date";
 import { useSearchParams } from "react-router-dom";
 import React from "react";
 import { StatusBadge } from "../shared/StatusBadge";
@@ -39,7 +39,7 @@ export function OrderDetailsSheet({
         <SheetHeader className="mb-6">
           <SheetTitle className="text-2xl">{order?.id}</SheetTitle>
           <SheetDescription>
-            Received {order ? format(new Date(order.orderTime), "MMM d, yyyy 'at' h:mm a") : ''}
+            Received {order ? formatDateTime(order.orderTime) : ''}
           </SheetDescription>
         </SheetHeader>
 

@@ -2,7 +2,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { Button } from "../ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { MoreHorizontal } from "lucide-react";
-import { format } from "date-fns";
+import { formatDate } from "../../utils/date";
 import type { Guest, GuestStatus } from "../../types/guest";
 import { TableSkeleton } from "../shared/TableSkeleton";
 import { StatusBadge } from "../shared/StatusBadge";
@@ -56,8 +56,8 @@ export const GuestTable = React.memo(function GuestTable({
                 </TableCell>
                 <TableCell className="font-medium text-foreground/80">{guest.roomNumber}</TableCell>
                 <TableCell>
-                  <div className="text-sm font-medium">In: {format(new Date(guest.checkInDate), "MMM d, yyyy")}</div>
-                  <div className="text-xs text-muted-foreground">Out: {format(new Date(guest.checkOutDate), "MMM d, yyyy")}</div>
+                  <div className="text-sm font-medium">In: {formatDate(guest.checkInDate)}</div>
+                  <div className="text-xs text-muted-foreground">Out: {formatDate(guest.checkOutDate)}</div>
                 </TableCell>
                 <TableCell>
                   <StatusBadge config={GUEST_STATUS_CONFIG[guest.status]} />

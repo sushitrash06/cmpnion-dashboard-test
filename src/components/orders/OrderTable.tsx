@@ -2,7 +2,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { Button } from "../ui/button";
 import { AlertTriangle, MoreHorizontal, Clock } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
-import { format, formatDistanceToNow } from "date-fns";
+import { formatTime } from "../../utils/date";
+import { formatDistanceToNow } from "date-fns";
 import type { Order, OrderStatus } from "../../types/order";
 import React from "react";
 import { StatusBadge } from "../shared/StatusBadge";
@@ -66,7 +67,7 @@ export const OrderTable = React.memo(function OrderTable({
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-sm font-medium">{format(new Date(order.orderTime), "HH:mm")}</span>
+                      <span className="text-sm font-medium">{formatTime(order.orderTime)}</span>
                       <div className="flex items-center gap-1 text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
                         <Clock className="h-3 w-3" />
                         {formatDistanceToNow(new Date(order.orderTime))} ago

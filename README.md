@@ -1,75 +1,84 @@
-# React + TypeScript + Vite
+# CMPNION Hotel Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Project Overview
 
-Currently, two official plugins are available:
+CMPNION is a modern, responsive hotel management dashboard designed to streamline hotel operations. The platform enables hotel staff to effortlessly manage guest stays, track orders (room service, housekeeping, amenities), view real-time analytics, and receive instant notifications. The goal of this dashboard is to provide a comprehensive, intuitive, and performant tool for hotel administrators to oversee daily operations.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech Stack
 
-## React Compiler
+- **Framework**: React 19 + TypeScript + Vite
+- **Styling**: Tailwind CSS v4 + Shadcn UI (Radix UI primitives)
+- **State Management & Data Fetching**: React Query (TanStack Query) + React Context (for local UI states like themes)
+- **Routing**: React Router DOM (v7)
+- **Forms & Validation**: React Hook Form + Zod
+- **Icons**: Lucide React
+- **Date Formatting**: `date-fns`
+- **Charts**: Recharts
+- **Package Manager & Runtime**: Bun
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Installation Instructions
 
-## Expanding the ESLint configuration
+1. Ensure you have [Bun](https://bun.sh/) installed on your machine.
+2. Clone this repository to your local machine.
+3. Navigate into the project directory:
+   ```bash
+   cd cmpnion-dashboard-test
+   ```
+4. Install the dependencies:
+   ```bash
+   bun install
+   ```
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## How to Run Locally with Bun
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+To start the development server with Hot Module Replacement (HMR):
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+bun run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+The application will typically be available at `http://localhost:5173`. 
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+To build the project for production:
+```bash
+bun run build
 ```
+
+To preview the production build locally:
+```bash
+bun run preview
+```
+
+## Running Tests
+
+*Note: Currently, automated test suites (Jest/Vitest) are not configured for this project.* 
+
+However, you can run the TypeScript compiler to check for type errors and ensure type safety across the codebase:
+
+```bash
+bun run build
+```
+*(This runs `tsc -b` to verify types before building the Vite app).*
+
+## Architectural Decisions
+
+- **Feature-Based & Layer-Based Structure**: The `/src` directory is organized to maximize scalability and readability.
+  - `/components`: Contains reusable UI components (`/ui` for Shadcn, `/shared` for generic components, `/orders`, `/guests` for feature-specific views).
+  - `/pages`: Contains the main route views which act strictly as orchestrators. They compose components and pass down props without handling complex business logic.
+  - `/hooks`: Custom hooks encapsulating business logic, data fetching, and complex state management (e.g., `useOrderModals`, `useUrlFilters`).
+  - `/api`: The service layer that handles all simulated backend communication.
+- **Component Reusability**: Components like `OrderTable`, `OrderFilters`, and `Pagination` are highly modularized, ensuring they adhere to the Single Responsibility Principle. 
+- **Type Safety**: Strong typing is enforced using strict TypeScript interfaces (`types/`) and Zod schemas for runtime validation at the form level. We strictly avoid `any`.
+
+## State Management Approach
+
+- **Server State**: Managed exclusively by **React Query (`@tanstack/react-query`)**. It handles caching, background fetching, loading states, and data mutations. This eliminates the need for messy `useEffect` data fetching and manual loading/error states.
+- **URL State**: We utilize custom hooks (`useUrlFilters`) to bind filtering, searching, and pagination states to the URL Query Parameters (`useSearchParams`). This ensures that specific views (like filtered search results) are deep-linkable and persist across browser reloads.
+- **Local Component State**: Complex local UI states (like multiple dialogs/drawers for Edit, Create, Delete actions) are extracted into custom hooks (e.g., `useOrderModals`, `useGuestModals`) to keep the page components clean and focused purely on orchestration.
+
+## API / Data Approach
+
+- **Mock API Service Layer**: Since this is a frontend assignment without a real backend, all API calls are abstracted into a service layer (`api/orderApi.ts`, `api/guestApi.ts`). 
+- **Simulated Latency & Persistence**: These services use `setTimeout` to simulate network latency and use `localStorage` to persist data (Orders, Guests, Notifications) across page refreshes.
+- **Data Transformation**: The service layer is responsible for taking raw data and returning it in a structured format (e.g., mapping arrays, calculating pagination metadata like `totalPages` and `totalItems`).
+- **Real-Time Simulation**: Real-time events (like new orders arriving or SLA breaches) are simulated via polling and `setInterval` within specialized hooks (`useRealTimeOrders`, `useNotifications`), seamlessly integrating with React Query's cache invalidation mechanisms.

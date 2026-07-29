@@ -9,6 +9,8 @@ const DashboardOverview = React.lazy(() => import("../pages/DashboardOverview").
 const OrderManagement = React.lazy(() => import("../pages/OrderManagement").then(m => ({ default: m.OrderManagement })));
 const GuestList = React.lazy(() => import("../pages/GuestList").then(m => ({ default: m.GuestList })));
 const Analytics = React.lazy(() => import("../pages/Analytics").then(m => ({ default: m.Analytics })));
+const Settings = React.lazy(() => import("../pages/Settings").then(m => ({ default: m.Settings })));
+const Support = React.lazy(() => import("../pages/Support").then(m => ({ default: m.Support })));
 
 // Loading fallback
 const PageLoader = () => (
@@ -65,11 +67,11 @@ export const router = createBrowserRouter([
       },
       {
         path: "settings",
-        element: withProviders(<Placeholder title="Settings" />),
+        element: withProviders(<Settings />),
       },
       {
         path: "support",
-        element: withProviders(<Placeholder title="Support" />),
+        element: withProviders(<Support />),
       },
     ],
   },

@@ -1,23 +1,18 @@
-import { useState, useCallback } from "react";
-import { Plus, Search, Filter } from "lucide-react";
-import { Input } from "../components/ui/input";
+import { useCallback } from "react";
+import { Plus } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { useGuests, useCreateGuest, useUpdateGuest, useDeleteGuest } from "../hooks/useGuests";
-import type { Guest, GuestStatus, GuestFormValues } from "../types/guest";
-import { guestSchema } from "../types/guest";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { format } from "date-fns";
+import type { GuestStatus, GuestFormValues } from "../types/guest";
 import { GuestTable } from "../components/guests/GuestTable";
+import { GuestFilters } from "../components/guests/GuestFilters";
 import { CreateGuestDialog } from "../components/guests/CreateGuestDialog";
 import { EditGuestDialog } from "../components/guests/EditGuestDialog";
+import { useGuestModals } from "../hooks/useGuestModals";
 import { ConfirmDialog } from "../components/shared/ConfirmDialog";
 import { PageHeader } from "../components/shared/PageHeader";
 import { Pagination } from "../components/shared/Pagination";
 import { useUrlFilters } from "../hooks/useUrlFilters";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
-import { GUEST_STATUSES } from "../constants";
 
 export function GuestList() {
   const { filters, setFilter } = useUrlFilters({
@@ -28,7 +23,17 @@ export function GuestList() {
 
   const debouncedSearch = useDebouncedValue(filters.search, 300);
 
-  const { data, isLoading } = useGuests(
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFilter("search", e.target.value);
+    setFilter("page", 1);
+  };
+
+  const handleStatusChange = (val: GuestStatus | "All") => {
+    setFilter("status", val);
+    setFilter("page", 1);
+  };
+
+  const { data: guestsData, isLoading } = useGuests(
     {
       search: debouncedSearch,
       status: filters.status,
@@ -41,54 +46,15 @@ export function GuestList() {
   const { mutate: updateGuest, isPending: isUpdating } = useUpdateGuest();
   const { mutate: deleteGuest, isPending: isDeleting } = useDeleteGuest();
 
-  // Dialog states
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [isEditOpen, setIsEditOpen] = useState(false);
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  const [selectedGuest, setSelectedGuest] = useState<Guest | null>(null);
-
-  // Forms
-  const form = useForm<GuestFormValues>({
-    resolver: zodResolver(guestSchema),
-    defaultValues: {
-      name: "", email: "", phone: "", roomNumber: "",
-      checkInDate: format(new Date(), "yyyy-MM-dd"),
-      checkOutDate: format(new Date(Date.now() + 86400000), "yyyy-MM-dd"),
-      status: "Reserved",
-    }
-  });
-
-  const editForm = useForm<GuestFormValues>({
-    resolver: zodResolver(guestSchema),
-  });
-
-  // Handlers
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFilter("search", e.target.value);
-    setFilter("page", 1);
-  };
-
-  const handleStatusChange = (val: GuestStatus | "All") => {
-    setFilter("status", val);
-    setFilter("page", 1);
-  };
-
-  const openEditModal = useCallback((guest: Guest) => {
-    setSelectedGuest(guest);
-    editForm.reset({
-      name: guest.name, email: guest.email, phone: guest.phone,
-      roomNumber: guest.roomNumber,
-      checkInDate: format(new Date(guest.checkInDate), "yyyy-MM-dd"),
-      checkOutDate: format(new Date(guest.checkOutDate), "yyyy-MM-dd"),
-      status: guest.status,
-    });
-    setIsEditOpen(true);
-  }, [editForm]);
-
-  const openDeleteModal = useCallback((guest: Guest) => {
-    setSelectedGuest(guest);
-    setIsDeleteOpen(true);
-  }, []);
+  // Modals state management from custom hook
+  const {
+    selectedGuest,
+    isCreateOpen, setIsCreateOpen,
+    isEditOpen, setIsEditOpen,
+    isDeleteOpen, setIsDeleteOpen,
+    createForm, editForm,
+    openEdit, openDelete
+  } = useGuestModals();
 
   const updateGuestStatus = useCallback((id: string, status: GuestStatus) => {
     updateGuest({ id, status });
@@ -104,7 +70,7 @@ export function GuestList() {
       {
         onSuccess: () => {
           setIsCreateOpen(false);
-          form.reset();
+          createForm.reset();
         }
       }
     );
@@ -144,48 +110,25 @@ export function GuestList() {
         }
       />
 
-      {/* Filter Toolbar */}
-      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-card p-4 rounded-lg border shadow-sm">
-        <div className="flex flex-1 w-full gap-4 items-center">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search guests by name or room..."
-              className="pl-9 h-9 w-full bg-background"
-              value={filters.search}
-              onChange={handleSearchChange}
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <Filter className="h-4 w-4 text-muted-foreground" />
-            <Select value={filters.status} onValueChange={handleStatusChange}>
-              <SelectTrigger className="w-[180px] h-9 bg-background">
-                <SelectValue placeholder="All Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="All">All Status</SelectItem>
-                {GUEST_STATUSES.map(s => (
-                  <SelectItem key={s} value={s}>{s}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-      </div>
+      <GuestFilters
+        filters={filters}
+        onSearchChange={handleSearchChange}
+        onStatusChange={handleStatusChange}
+      />
 
       <GuestTable
-        guests={data?.data}
+        guests={guestsData?.data}
         isLoading={isLoading}
-        openEditModal={openEditModal}
-        openDeleteModal={openDeleteModal}
+        openEditModal={openEdit}
+        openDeleteModal={openDelete}
         updateGuestStatus={updateGuestStatus}
       />
 
-      {data && data.totalPages > 1 && (
+      {guestsData && guestsData.totalPages > 1 && (
         <Pagination
           page={filters.page}
-          totalPages={data.totalPages}
-          totalItems={data.totalItems}
+          totalPages={guestsData.totalPages}
+          totalItems={guestsData.totalItems}
           onPageChange={(page) => setFilter("page", page)}
           itemName="guests"
         />
@@ -194,7 +137,7 @@ export function GuestList() {
       <CreateGuestDialog
         isCreateOpen={isCreateOpen}
         setIsCreateOpen={setIsCreateOpen}
-        form={form}
+        form={createForm}
         onSubmitCreate={onSubmitCreate}
         isCreating={isCreating}
       />
