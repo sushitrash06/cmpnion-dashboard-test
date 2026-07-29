@@ -49,6 +49,12 @@ bun run dev
 
 The application will typically be available at `http://localhost:5173`. 
 
+### Demo Login
+Because this is a mock frontend application without a real backend, you can log in using **any email and password**. 
+For example:
+- **Email**: `admin@cmpnion.com`
+- **Password**: `123456`
+
 To build the project for production:
 ```bash
 bun run build
