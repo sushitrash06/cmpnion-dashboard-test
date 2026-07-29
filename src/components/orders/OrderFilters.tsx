@@ -25,9 +25,9 @@ export function OrderFilters({
   onSortChange
 }: OrderFiltersProps) {
   return (
-    <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-card p-4 rounded-lg border shadow-sm">
-      <div className="flex flex-1 w-full gap-4 items-center">
-        <div className="relative flex-1 max-w-sm">
+    <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between bg-card p-4 rounded-lg border shadow-sm w-full">
+      <div className="flex flex-col sm:flex-row flex-1 w-full gap-4 items-start sm:items-center">
+        <div className="relative w-full sm:max-w-xs md:max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input 
             placeholder="Search by guest, room, or ID..." 
@@ -36,10 +36,10 @@ export function OrderFilters({
             onChange={onSearchChange}
           />
         </div>
-        <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-muted-foreground" />
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <Filter className="h-4 w-4 text-muted-foreground hidden sm:block" />
           <Select value={filters.status} onValueChange={onStatusChange}>
-            <SelectTrigger className="w-[140px] h-9 bg-background">
+            <SelectTrigger className="w-full sm:w-[140px] h-9 bg-background flex-1 sm:flex-none">
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
@@ -50,7 +50,7 @@ export function OrderFilters({
             </SelectContent>
           </Select>
           <Select value={filters.service} onValueChange={onServiceChange}>
-            <SelectTrigger className="w-[160px] h-9 bg-background hidden md:flex">
+            <SelectTrigger className="w-full sm:w-[160px] h-9 bg-background flex-1 sm:flex-none">
               <SelectValue placeholder="All Services" />
             </SelectTrigger>
             <SelectContent>

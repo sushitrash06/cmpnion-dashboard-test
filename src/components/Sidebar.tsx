@@ -1,21 +1,21 @@
 import { NavLink } from "react-router-dom";
 import { LayoutDashboard, ClipboardList, Users, LineChart, Settings, HelpCircle, Hotel } from "lucide-react";
 
-const navigation = [
+export const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
   { name: "Order Management", href: "/orders", icon: ClipboardList },
   { name: "Guest List", href: "/guests", icon: Users },
   { name: "Analytics", href: "/analytics", icon: LineChart },
 ];
 
-const secondaryNavigation = [
+export const secondaryNavigation = [
   { name: "Settings", href: "/settings", icon: Settings },
   { name: "Support", href: "/support", icon: HelpCircle },
 ];
 
 export function Sidebar() {
   return (
-    <div className="flex h-full w-64 flex-col bg-sidebar text-sidebar-foreground">
+    <div className="hidden md:flex h-full w-64 flex-col bg-sidebar text-sidebar-foreground">
       <div className="flex h-16 shrink-0 items-center gap-3 px-6 py-8">
         <Hotel className="h-8 w-8 text-sidebar-foreground" />
         <div className="flex flex-col">

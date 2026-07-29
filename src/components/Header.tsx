@@ -1,9 +1,11 @@
-import { Bell, HelpCircle, Search, ShoppingCart, AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Bell, HelpCircle, Search, ShoppingCart, AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Menu, Hotel } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Input } from "./ui/input";
 import { useNotifications, useMarkAsRead, useMarkAllAsRead } from "../hooks/useNotifications";
 import { formatDistanceToNow } from "date-fns";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, NavLink } from "react-router-dom";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "./ui/sheet";
+import { navigation, secondaryNavigation } from "./Sidebar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -70,7 +72,61 @@ export function Header() {
   const hasSearchResults = debouncedSearch.length > 1 && ((searchOrders?.data?.length || 0) > 0 || (searchGuests?.data?.length || 0) > 0);
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 flex-shrink-0 items-center justify-between border-b bg-background px-8">
+    <header className="sticky top-0 z-10 flex h-16 flex-shrink-0 items-center justify-between border-b bg-background px-4 sm:px-8 gap-4">
+      {/* Mobile Navigation */}
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="ghost" size="icon" className="md:hidden">
+            <Menu className="h-5 w-5" />
+            <span className="sr-only">Toggle mobile menu</span>
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="w-64 p-0">
+          <div className="flex h-16 shrink-0 items-center gap-3 px-6 border-b">
+            <Hotel className="h-6 w-6" />
+            <SheetTitle className="text-xl font-bold tracking-tight">Cmpnion</SheetTitle>
+          </div>
+          <div className="flex flex-1 flex-col justify-between overflow-y-auto px-4 py-4 h-[calc(100vh-4rem)]">
+            <nav className="flex flex-col gap-1">
+              {navigation.map((item) => (
+                <NavLink
+                  key={item.name}
+                  to={item.href}
+                  className={({ isActive }) =>
+                    `group flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium transition-colors ${
+                      isActive
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-muted"
+                    }`
+                  }
+                >
+                  <item.icon className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
+                  {item.name}
+                </NavLink>
+              ))}
+            </nav>
+            <nav className="flex flex-col gap-1 mt-auto pb-4">
+              {secondaryNavigation.map((item) => (
+                <NavLink
+                  key={item.name}
+                  to={item.href}
+                  className={({ isActive }) =>
+                    `group flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium transition-colors ${
+                      isActive
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-muted"
+                    }`
+                  }
+                >
+                  <item.icon className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
+                  {item.name}
+                </NavLink>
+              ))}
+            </nav>
+          </div>
+        </SheetContent>
+      </Sheet>
+
       <div className="flex flex-1">
         <div className="flex w-full max-w-md items-center relative" ref={searchRef}>
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
